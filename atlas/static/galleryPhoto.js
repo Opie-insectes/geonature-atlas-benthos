@@ -155,7 +155,7 @@ jQuery(function () {
 
     $("#lightbox .lb-link").on("click", function () {
         const cdRef = $("#lightbox .lb-image").attr("alt");
-        const url = `${window.LANGUAGE_PREFIXED_URL_APPLICATION}/espece/${cdRef}`;
+        const url = `${window.LANGUAGE_PREFIXED_URL_APPLICATION}/taxon/${cdRef}`;
         $(this).attr("href", url);
         location.href = url;
     });

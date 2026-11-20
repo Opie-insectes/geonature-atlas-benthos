@@ -3,9 +3,11 @@
 import ast
 import json
 
-from sqlalchemy import distinct, select
-from sqlalchemy.sql.expression import func, and_, or_
+from sqlalchemy import cast, distinct, select
 from sqlalchemy.dialects.postgresql import array
+from sqlalchemy.sql.expression import func, and_, or_, nulls_first
+from sqlalchemy.sql.functions import coalesce
+from sqlalchemy.types import Integer
 
 from flask import current_app
 from werkzeug.exceptions import NotFound
@@ -22,6 +24,7 @@ from atlas.modeles.entities.vmTaxons import (
     VmTaxonArea,
     VmTaxonAreaByCumul,
     VmTaxonAreaByRange,
+    YearRanges,
 )
 from atlas.env import db
 
@@ -296,39 +299,56 @@ def countAreasByType(type_code: str):
 def getTaxonAreaByRange(cd_ref: int, area_type: str):
     """Get the taxon-by-area data by year ranges."""
     total_mailles = countAreasByType(area_type)
-    query = (
+
+    datapoints = (
         # We fetch the area count from the range view but also the cumulative
         # count from the cumul view.
         db.session.query(
-            VmTaxonAreaByRange.year_min,
-            VmTaxonAreaByRange.year_max,
             func.count(VmTaxonAreaByRange.id_area).label("area_count"),
-            VmTaxonAreaByCumul.cumul,
+            cast(VmTaxonAreaByCumul.cumul_distinct_areas, Integer).label("cumul"),
+            YearRanges.id_range,
         )
+        .select_from(VmTaxonAreaByRange)
         .join(VmAreas, VmAreas.id_area == VmTaxonAreaByRange.id_area)
         .join(VmBibAreasTypes, VmBibAreasTypes.id_type == VmAreas.id_type)
+        .join(YearRanges, YearRanges.id_range == VmTaxonAreaByRange.id_range)
         .outerjoin(VmTaxonAreaByCumul, and_(
-            or_(
-                VmTaxonAreaByCumul.year_max == VmTaxonAreaByRange.year_max,
-                and_(
-                    VmTaxonAreaByCumul.year_max == None,
-                    VmTaxonAreaByRange.year_max == None,
-                )
-            ),
             VmTaxonAreaByCumul.cd_ref == VmTaxonAreaByRange.cd_ref,
             VmTaxonAreaByCumul.id_type == VmAreas.id_type,
+            or_(
+                VmTaxonAreaByCumul.year_max == YearRanges.year_max,
+                and_(VmTaxonAreaByCumul.year_max == None, YearRanges.year_max == None)
+            ),
         ))
         .filter(
             VmTaxonAreaByRange.cd_ref == cd_ref,
             VmBibAreasTypes.type_code == area_type,
         )
         .group_by(
-            VmTaxonAreaByRange.year_min,
-            VmTaxonAreaByRange.year_max,
-            VmTaxonAreaByCumul.cumul,
+            VmTaxonAreaByCumul.cumul_distinct_areas,
+            YearRanges.id_range,
         )
-        .order_by(func.coalesce(VmTaxonAreaByRange.year_min, 0))
+        .order_by(nulls_first(YearRanges.year_min))
+        .cte('datapoints')
     )
+    query = (
+        db.session.query(
+            YearRanges.year_min,
+            YearRanges.year_max,
+            coalesce(datapoints.c.area_count, 0).label("area_count"),
+            coalesce(
+                func.max(datapoints.c.cumul).over(
+                    order_by=nulls_first(YearRanges.year_min),
+                    range_=(None, 0)
+                ),
+                0
+            ).label("cumul")
+        )
+        .select_from(YearRanges)
+        .outerjoin(datapoints, datapoints.c.id_range == YearRanges.id_range)
+        .order_by(nulls_first(YearRanges.year_min))
+    )
+
     return [
         {
             "year_min": row.year_min,
@@ -336,7 +356,7 @@ def getTaxonAreaByRange(cd_ref: int, area_type: str):
             "count": row.area_count,
             "count_perc": row.area_count / total_mailles * 100,
             "cumul": row.cumul,
-            "cumul_perc": (row.cumul or 0) / total_mailles * 100,
+            "cumul_perc": row.cumul / total_mailles * 100,
         }
         for row in query
     ]

@@ -132,13 +132,6 @@ function formatPieData(data) {
 }
 
 mailleObsChart = (element, data) => {
-    const yearRanges = data.map(range => {
-        if (range.year_min === null) {
-            return window.i18n.historical_data;
-        }
-        return `${range.year_min} – ${range.year_max ?? window.i18n.present}`
-    });
-
     // Isolate the historical data (first data point, without lower year bound)
     // from the rest of the dataset so that we can show a different color.
     const historicalDataRange = data.shift();
@@ -147,14 +140,19 @@ mailleObsChart = (element, data) => {
     const cumul = data.map(range => range.cumul_perc);
     cumul.unshift(null); // no data for first range.
 
+    const labels = [
+        window.i18n.historical_data,
+        ...data.map(range => `${range.year_min} – ${range.year_max ?? window.i18n.present}`)
+    ];
+
     return new Chart(element, {
         type: "bar",
         data: {
-            labels: yearRanges,
+            labels: labels,
             datasets: [
                 {
                     label: window.i18n.historical_data,
-                    data: [historicalDataRange.count_perc],
+                    data: [historicalDataRange?.count_perc ?? 0],
                     backgroundColor: chartSecondColor,
                     borderWidth: 0,
                 },

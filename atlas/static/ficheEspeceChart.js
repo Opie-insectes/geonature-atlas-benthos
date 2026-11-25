@@ -52,6 +52,7 @@ monthsBarChart = function (element, labels, series) {
             labels: labels,
             datasets: series
                 .filter((serie) => serie.life_stage !== 'Inconnu')
+                .sort((s1, s2) => s2.life_stage.charCodeAt(0) - s1.life_stage.charCodeAt(0))
                 .map((serie, index) => ({
                     label: (serie.life_stage || "N/A") + ' ',
                     data: serie.values,

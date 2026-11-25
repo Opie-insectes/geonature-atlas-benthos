@@ -94,6 +94,7 @@ body[page-name="ficheEspece"] {
 
         .carousel-indicators {
             top: 0;
+            bottom: auto;
             margin-bottom: 0;
         }
 

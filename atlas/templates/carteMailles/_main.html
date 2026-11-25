@@ -1,0 +1,110 @@
+{% extends "templates/core/layout.html" %}
+
+{% block title %}Carte des mailles{% endblock %}
+
+{% block additionalHeaderAssets %}
+<style>
+    #map {
+        position: relative;
+        height: calc(100vh - 190px);
+        min-height: 500px;
+    }
+
+    #mailleInfos .card-body {
+        max-height: calc(100vh - 250px);
+        overflow-y: auto;
+    }
+
+    .taxon-tree {
+        --taxon-tree-indent: 1.25rem;
+        --taxon-tree-row-padding: 0.25rem 0;
+    }
+
+    .taxon-tree summary {
+        cursor: pointer;
+    }
+
+    .taxon-tree .taxon-family > summary,
+    .taxon-tree .taxon-genus > summary,
+    .taxon-tree .taxon-species-line,
+    .taxon-tree .taxon-subspecies-line {
+        padding: var(--taxon-tree-row-padding);
+    }
+
+    .taxon-tree .taxon-genus,
+    .taxon-tree .taxon-species-list,
+    .taxon-tree .taxon-subspecies-list {
+        margin-left: var(--taxon-tree-indent);
+    }
+
+    .taxon-tree .taxon-species-line,
+    .taxon-tree .taxon-subspecies-line {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.75rem;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .taxon-species-link {
+        color: var(--main-color);
+        text-decoration: none;
+    }
+
+    .taxon-species-link:hover {
+        text-decoration: underline;
+    }
+
+    .taxon-last-obs {
+        color: #6c757d;
+        font-size: 0.85em;
+        white-space: nowrap;
+    }
+
+    @media (max-width: 991.98px) {
+        #map {
+            height: 60vh;
+        }
+
+        #mailleInfos .card-body {
+            max-height: none;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block additionalFooterAssets %}
+<script type="text/javascript">
+    var maillesGeoJson = {{ mailles | tojson }};
+</script>
+<script src="{{ url_for('static', filename='mapGenerator.js') }}"></script>
+<script src="{{ url_for('static', filename='mapFullTerritory.js') }}"></script>
+{% endblock %}
+
+{% block content %}
+<h1>Carte des mailles de présence</h1>
+<div class="row">
+    <!-- MAP -->
+    <div class="col-lg-7 mb-4">
+        <div class="card">
+            <div id="map">
+                {% include 'templates/core/loaderSpinner.html' %}
+            </div>
+        </div>
+    </div>
+
+    <!-- INFO PANEL -->
+    <div class="col-lg-5 mb-4">
+        <div class="card h-100" id="mailleInfos">
+            <h4 class="title-bar text-center my-3" id="maillePanelTitle">
+                Données par maille
+            </h4>
+            <div class="card-body" id="mailleInfo">
+                <p class="text-muted">
+                    Cliquez sur une maille pour afficher les taxons présents.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

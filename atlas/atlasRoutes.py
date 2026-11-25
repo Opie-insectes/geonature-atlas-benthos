@@ -1,4 +1,5 @@
 # -*- coding:utf-8 -*-
+import json
 from urllib.parse import urlparse
 from urllib.parse import urlunparse
 
@@ -491,3 +492,60 @@ def robots():
     response.headers["Content-type"] = "text/plain"
 
     return response
+
+
+@main.route("/carte-mailles", methods=["GET"])
+def carteMailles():
+    """Carte du territoire complet avec toutes les mailles 20km.
+
+    Toutes les mailles sont affichées, y compris celles sans observation.
+    Un clic sur une maille permet de consulter la liste des espèces et
+    sous-espèces présentes.
+    """
+    occupied_area_ids = {
+        row.id_area
+        for row in db.session.query(vmAreas.VmCorAreaSynthese.id_area)
+        .filter(
+            vmAreas.VmCorAreaSynthese.type_code == "M20",
+            vmAreas.VmCorAreaSynthese.is_valid_for_display.is_(True),
+        )
+        .distinct()
+    }
+
+    mailles = (
+        db.session.query(
+            vmAreas.VmAreas.id_area,
+            vmAreas.VmAreas.area_name,
+            vmAreas.VmAreas.area_geojson,
+        )
+        .join(
+            vmAreas.VmBibAreasTypes,
+            vmAreas.VmBibAreasTypes.id_type == vmAreas.VmAreas.id_type,
+        )
+        .filter(vmAreas.VmBibAreasTypes.type_code == "M20")
+        .order_by(vmAreas.VmAreas.area_name)
+        .all()
+    )
+
+    features_collection = {
+        "type": "FeatureCollection",
+        "features": [
+            {
+                "type": "Feature",
+                "id": maille.id_area,
+                "properties": {
+                    "id_area": maille.id_area,
+                    "area_name": maille.area_name,
+                    "has_obs": maille.id_area in occupied_area_ids,
+                },
+                "geometry": json.loads(maille.area_geojson),
+            }
+            for maille in mailles
+            if maille.area_geojson
+        ],
+    }
+
+    return render_template(
+        "templates/carteMailles/_main.html",
+        mailles=features_collection,
+    )

@@ -101,10 +101,16 @@
             {% endif %}
             {% include 'templates/speciesSheet/map.html' %}
             {% include 'templates/speciesSheet/otherInformations.html' %}
-            {% if photoCarousel | length >= 1 %}
-                {% include 'templates/speciesSheet/photoCarousel.html' %}
-            {% endif %}
-            {% include 'templates/speciesSheet/ephemera.html' %}
+            <div class="row">
+                <div class="col-md">
+                    {% include 'templates/speciesSheet/ephemera.html' %}
+                </div>
+                {% if photoCarousel | length >= 1 %}
+                <div class="col-md">
+                    {% include 'templates/speciesSheet/photoCarousel.html' %}
+                </div>
+                {% endif %}
+            </div>
         </div>
 
         <!-- Right row -->

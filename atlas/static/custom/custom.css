@@ -63,6 +63,16 @@ body[page-name="index"] {
 }
 
 body[page-name="ficheEspece"] {
+    #sheetInfo {
+        font-style: italic;
+        color: var(--bs-secondary-color);
+
+        p {
+            display: inline-block;
+            margin-bottom: 0;
+        }
+    }
+
     #taxonIdentity, #otherInformations, #blocInfos, #ephemeraRefs, .graph-block {
         padding: 1rem;
     }

@@ -50,6 +50,7 @@
         var cd_ref = {{ taxon.taxonSearch.cd_ref }};
         var nb_obs = {{ taxon.taxonSearch.nb_obs }};
         var taxonDepartments = {{ areas.get('DEP', []) | tojson }};
+        var author = {{ author | tojson }};
     </script>
 
     <script src="{{ url_for('static', filename='custom/maps-custom.js') }}"></script>
@@ -75,6 +76,14 @@
             {% if taxon.taxonSearch.nom_vern != None %}
             <h4 class="text-center">{{ taxon.taxonSearch.nom_vern }}</h4>
             {% endif %}
+            <div id="sheetInfo">
+                {% if author %}
+                <div class="sheet-info-author">
+                    {{ _('benthos.species.author') }}&nbsp;:
+                    {{ author | safe }}
+                </div>
+                {% endif %}
+            </div>
         </div>
     </div>
 

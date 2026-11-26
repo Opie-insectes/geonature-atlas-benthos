@@ -213,6 +213,9 @@ def ficheEspece(cd_nom):
         cd_ref,
         current_app.config["TAXHUB_DISPLAYED_ATTR"],
     )
+    author = next((
+        a["value"] for a in filter(lambda a: a["code"] == "auteurs", taxonAttrs)
+    ), None)
 
     liens_focus = []
     if current_app.config.get("TYPES_MEDIAS_LENS_FOCUS"):
@@ -260,6 +263,7 @@ def ficheEspece(cd_nom):
         groupesStatuts=groupes_statuts,
         groupesStatutsHaveLabels=groupes_statuts_have_labels,
         areas_sensitivity_level=corSensitivityAreaRepository.get_sensitivity_areas_level(),
+        author=author,
     )
 
 

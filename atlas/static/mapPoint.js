@@ -24,6 +24,7 @@ var observationsMaille;
 var observationsPoint;
 var onlyPointLoaded = false; // Indique si les points peuvent être chargés (nb_obs <= limite)
 var shouldDisplayMailles = false; // Indique si les mailles doivent être affichées
+var currentDisplayMode = null; // "Maille" ou "Point" : couche actuellement affichée
 
 // variable globale: year filters
 var yearMin = null;
@@ -33,8 +34,20 @@ var yearMax = null;
  * Affiche les données selon le contexte
  */
 function displayDataByZoomLevel() {
+    // Si la page est en mode carte départmentale,
+    // on ne trigger rien avec le zoom.
+    if (window.departmentViewActive) {
+        return;
+    }
+
     const isZoomedToPoints = map.getZoom() >= configuration.ZOOM_LEVEL_POINT;
+
+    if (currentLayer && map.hasLayer(currentLayer)) {
+        map.removeLayer(currentLayer);
+    }
+
     if (onlyPointLoaded || isZoomedToPoints) {
+        currentDisplayMode = "Point";
         clearObservationsFeatureGroup();
 
         // Afficher les points
@@ -47,7 +60,7 @@ function displayDataByZoomLevel() {
         // Laisser displayMarkerLayerFicheEspece gérer la légende des points
     } else if (shouldDisplayMailles) {
         // Afficher les mailles
-        map.removeLayer(currentLayer);
+        currentDisplayMode = "Maille";
         displayGeojsonMailles(observationsMaille, onEachFeatureMaille);
         const legendColorObs = document.querySelector("#legend-color-obs");
         legendColorObs.querySelectorAll("div").forEach((elem) => elem.remove());
@@ -169,25 +182,23 @@ if (nb_obs <= configuration.LIMIT_POINT_MAILLE) {
 
 function eventOnZoom() {
     // ZoomEvent: change maille to point (seulement si on a les deux types de données)
-    var activeMode = shouldDisplayMailles ? "Maille" : "Point";
-
     map.on("zoomend", function () {
-        const isZoomedToPoints =
-            map.getZoom() >= configuration.ZOOM_LEVEL_POINT;
-
-        // Si on n'a que les points, ne rien faire
+        // Si on n'est pas sensé afficher les mailles, on n'a rien à faire ici.
         if (!shouldDisplayMailles) {
             return;
         }
 
-        // Si on a les mailles et points, basculer selon le zoom
-        if (activeMode === "Maille" && isZoomedToPoints) {
-            displayDataByZoomLevel();
-            activeMode = "Point";
+        // En vue département, le zoom ne doit rien déclencher non plus.
+        if (window.departmentViewActive) {
+            return;
         }
-        if (activeMode === "Point" && !isZoomedToPoints) {
+
+        const isZoomedToPoints = map.getZoom() >= configuration.ZOOM_LEVEL_POINT;
+        const expectedMode = isZoomedToPoints ? "Point" : "Maille";
+
+        // Si on a les mailles et points, basculer selon le zoom
+        if (currentDisplayMode !== expectedMode) {
             displayDataByZoomLevel();
-            activeMode = "Maille";
         }
     });
 }

@@ -1,15 +1,12 @@
 /**
  * Department map (alternative view to the maille map).
- *
- * The department geometries are not part of the page payload: they are fetched
- * from the `/api/areasGeojson` route when the user selects the "Départements"
- * toggle, and cached in the browser (see areaGeometryCache.js) so that a
- * department already downloaded is reused on another species sheet.
  */
 (function () {
     if (typeof taxonDepartments === "undefined" || !taxonDepartments) {
         return;
     }
+
+    let departmentsLayer = null;
 
     const departmentButton = document.getElementById("btnShowDepMap");
     const meshButton = document.getElementById("btnShowMeshMap");
@@ -23,7 +20,9 @@
         return;
     }
 
-    const baseUrl = window.LANGUAGE_PREFIXED_URL_APPLICATION || configuration.URL_APPLICATION || "";
+    const baseUrl = window.LANGUAGE_PREFIXED_URL_APPLICATION || "";
+
+    /** Retrieve the department geometries from the backend. */
     function fetchGeometries(ids) {
         const url = `${baseUrl}/api/areasGeojson?ids=${ids.join(",")}`;
         return fetch(url).then((response) => {
@@ -34,17 +33,15 @@
         });
     }
 
-    function styleDepartment() {
-        return {
-            color: configuration.COULEUR_CONTOUR_MAILLE,
-            weight: 1,
-            opacity: 1,
-            fillColor: getColor(5), // see mapGenerator.js for the full palette
-            fillOpacity: 0.8,
-        };
-    }
+    const styleDepartment = () => ({
+        color: configuration.COULEUR_CONTOUR_MAILLE,
+        weight: 1,
+        opacity: 1,
+        fillColor: getColor(5), // see mapGenerator.js for the full palette
+        fillOpacity: 0.8,
+    });
 
-    function onEachDepartment(feature, layer) {
+    const onEachDepartment = (feature, layer) => {
         const idArea = feature.properties.id_area;
         const areaName = feature.properties.area_name || "";
         layer.bindPopup(`
@@ -53,6 +50,7 @@
         `);
     }
 
+    /** Remove the department layer. */
     function removeDepartmentsLayer() {
         if (departmentsLayer && map.hasLayer(departmentsLayer)) {
             map.removeLayer(departmentsLayer);
@@ -60,16 +58,25 @@
         departmentsLayer = null;
     }
 
-    function hideMailleLayers() {
+    /** Remove the observation layers (maille and point features). */
+    function hideObservationLayers() {
         Object.values(observationsFeatureGroup).forEach((featureGroup) => {
             if (map.hasLayer(featureGroup)) {
                 map.removeLayer(featureGroup);
             }
         });
+        if (
+            typeof currentLayer !== "undefined"
+            && currentLayer
+            && map.hasLayer(currentLayer)
+        ) {
+            map.removeLayer(currentLayer);
+        }
         $("#sliderContainerWrapper").hide();
     }
 
-    function restoreMailleLayer() {
+    /** Restore the observation layers. */
+    function restoreObservationLayer() {
         const featureGroups = Object.values(observationsFeatureGroup);
         // Only the least sensitive level is displayed by default, as in
         // createLayersSelector.
@@ -79,15 +86,18 @@
         $("#sliderContainerWrapper").show();
     }
 
-    let departmentsLayer = null;
     const departmentIds = taxonDepartments.map((area) => area.id_area);
-    // Read by mapGenerator.js createLayersSelector: while this view is active,
-    // a redraw of the maille layers (e.g. from the year slider) must not put
-    // the maille feature groups back on the map.
+
+    // Signal to other map views that this view is active or not.
     window.departmentViewActive = false;
 
+    /** Show the departments layer. Hide maille/points map. */
     function showDepartments() {
         $("#loaderSpinner").show();
+        // The department geometries are not part of the page payload: they are
+        // fetched from the `/api/areasGeojson` route when the user switches to
+        // this view, and cached in the browser so that a department already
+        // downloaded is reused on another species sheet.
         AreaGeometryCache.getOrFetch(departmentIds, fetchGeometries)
             .then((records) => {
                 // The user may have switched back to the maille view while the
@@ -106,7 +116,7 @@
                 }));
 
                 window.departmentViewActive = true;
-                hideMailleLayers();
+                hideObservationLayers();
                 removeDepartmentsLayer();
                 departmentsLayer = L.geoJson(
                     { type: "FeatureCollection", features: features },
@@ -119,10 +129,19 @@
             .finally(() => $("#loaderSpinner").hide());
     }
 
+    /** Show the maille/point layer. Hide departments. */
     function showMaille() {
         window.departmentViewActive = false;
         removeDepartmentsLayer();
-        restoreMailleLayer();
+
+        if (typeof displayDataByZoomLevel === "function") {
+            // Fiche espèce en mode point : réafficher la couche correspondant
+            // au niveau de zoom courant (points si on est zoomé, mailles sinon).
+            displayDataByZoomLevel();
+            $("#sliderContainerWrapper").show();
+        } else {
+            restoreObservationLayer();
+        }
     }
 
     departmentButton.addEventListener("change", () => {

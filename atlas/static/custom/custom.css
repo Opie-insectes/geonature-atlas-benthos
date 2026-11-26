@@ -230,6 +230,13 @@ body[page-name="ficheEspece"] {
     }
 }
 
+body[page-name="area"] {
+    .specie_list_map_block {
+        overflow: hidden;
+        border-radius: var(--bs-card-border-radius);
+    }
+}
+
 /* BOOTSTRAP OVERRIDES */
 /* Using Sass variables for overrides? In this economy? */
 

@@ -56,6 +56,19 @@
         </a>
     </li>
 
+    <li class="sidebar-brand">
+        <a href="{{ url_for('main.carteMailles') }}"
+           class="d-flex align-items-center flex-column p-3 w-100 h-100"
+           data-bs-toggle="tooltip"
+           title="Carte des mailles"
+           data-bs-placement="right">
+            <span class="fa fa-map"></span>
+            {% if configuration.AFFICHAGE_LABEL_SIDEBAR %}
+                <div class="short_title">CARTE DES MAILLES</div>
+            {% endif %}
+        </a>
+    </li>
+
     {% for page_key, page_values in configuration.STATIC_PAGES.items()|sort(attribute='1.order') %}
         {% if 'url' in page_values %}
             <li class="sidebar-brand" data-qa="static-pages">

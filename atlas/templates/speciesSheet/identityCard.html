@@ -95,10 +95,6 @@
                     </p>
                 </div>
 
-                {% if configuration.AFFICHAGE_STATUTS and groupesStatuts|length != 0 %}
-                    {% include 'static/custom/templates/statuts.html' %}
-                {% endif %}
-
                 {% if taxon.listTaxonsChild|length > 0 %}
                     <!-- Button trigger modal -->
                     <button class="btn btn-primary mt-2"
@@ -180,6 +176,12 @@
                         </div>
                     </div>
                 {% endif %}
+
+                {% if configuration.AFFICHAGE_STATUTS and groupesStatuts|length != 0 %}
+                    <hr>
+                    {% include 'static/custom/templates/statuts.html' %}
+                {% endif %}
+
             </div>
         </div>
     </div>

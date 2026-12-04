@@ -73,6 +73,10 @@ body[page-name="ficheEspece"] {
         }
     }
 
+    #statut-bdc {
+        margin: 0 !important;
+    }
+
     #taxonIdentity, #otherInformations, #blocInfos, #ephemeraRefs, .graph-block {
         padding: 1rem;
     }

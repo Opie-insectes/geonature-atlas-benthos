@@ -35,9 +35,11 @@ def searchEspece(cd_ref):
             VmTaxons.patrimonial,
             VmTaxons.protection_stricte,
             VmTaxons.menace,
+            TBibTaxrefRang.tri_rang,
         )
         .join(limit_obs, limit_obs.c.cd_ref == VmTaxref.cd_nom)
         .outerjoin(VmTaxons, VmTaxons.cd_ref == VmTaxref.cd_ref)
+        .outerjoin(TBibTaxrefRang, TBibTaxrefRang.id_rang == VmTaxref.id_rang)
         .filter(VmTaxref.cd_nom == cd_ref)
     )
     results = db.session.execute(req).mappings().all()
@@ -65,6 +67,7 @@ def searchEspece(cd_ref):
             "patrimonial": r.patrimonial,
             "protection_stricte": r.protection_stricte,
             "menace": r.menace,
+            "tri_rang": r.tri_rang,
         }
 
     childs_ids = select(func.atlas.find_all_taxons_childs(cd_ref))

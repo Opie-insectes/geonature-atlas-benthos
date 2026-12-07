@@ -77,12 +77,27 @@
             <h4 class="text-center">{{ taxon.taxonSearch.nom_vern }}</h4>
             {% endif %}
             <div id="sheetInfo">
-                {% if author %}
-                <div class="sheet-info-author">
-                    {{ _('benthos.species.author') }}&nbsp;:
-                    {{ author | safe }}
+                <div>
+                    {% if author %}
+                    <div class="sheet-info-author">
+                        {{ _('benthos.species.author') }}&nbsp;:
+                        {{ author | safe }}
+                    </div>
+                    {% endif %}
+                    {% if date_modification %}
+                    <div class="sheet-info-last-update">
+                        {{ _('benthos.species.last_update') }}&nbsp;:
+                        {{ date_modification | safe }}
+                    </div>
+                    {% endif %}
                 </div>
-                {% endif %}
+                <div>
+                    {% if not avancement or avancement != '<p>OK</p>' %} {# attributes are markdown'd #}
+                    <div class="alert alert-warning" style="max-width: 40rem">
+                        <strong>Attention</strong>&nbsp;: {{ _('benthos.species.sheet_in_progress') }}
+                    </div>
+                    {% endif %}
+                </div>
             </div>
         </div>
     </div>

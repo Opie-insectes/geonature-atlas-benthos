@@ -64,10 +64,12 @@ body[page-name="index"] {
 
 body[page-name="ficheEspece"] {
     #sheetInfo {
+        display: flex;
+        justify-content: space-between;
         font-style: italic;
         color: var(--bs-secondary-color);
 
-        p {
+        p, div.alert {
             display: inline-block;
             margin-bottom: 0;
         }

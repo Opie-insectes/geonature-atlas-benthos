@@ -214,9 +214,16 @@ def ficheEspece(cd_nom):
         cd_ref,
         current_app.config["TAXHUB_DISPLAYED_ATTR"],
     )
-    author = next((
-        a["value"] for a in filter(lambda a: a["code"] == "auteurs", taxonAttrs)
-    ), None)
+
+    get_taxon_attr = (
+        lambda code: next((
+            attr["value"]
+            for attr in filter(lambda attr: attr["code"] == code, taxonAttrs)
+        ), None)
+    )
+    author = get_taxon_attr("auteurs")
+    date_modification = get_taxon_attr("date_modification")
+    avancement = get_taxon_attr("avancement")
 
     liens_focus = []
     if current_app.config.get("TYPES_MEDIAS_LENS_FOCUS"):
@@ -265,6 +272,8 @@ def ficheEspece(cd_nom):
         groupesStatutsHaveLabels=groupes_statuts_have_labels,
         areas_sensitivity_level=corSensitivityAreaRepository.get_sensitivity_areas_level(),
         author=author,
+        date_modification=date_modification,
+        avancement=avancement,
     )
 
 

@@ -110,8 +110,11 @@ class VmTaxons(db.Model):
         else:
             return default_media, False
 
+    def scientific_name(self):
+        return f"<i>{self.lb_nom}</i>"
+
     def shorten_name(self):
-        result = f"<i>{self.lb_nom}</i>"
+        result = self.scientific_name()
         if self.nom_vern:
             result = self.nom_vern.split(",")[0] + " | " + result
         return result

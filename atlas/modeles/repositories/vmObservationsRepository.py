@@ -108,6 +108,7 @@ def getObservationsChilds(params: {}):
 
         if "taxons" in fields:
             observation_as_dict["taxon"] = o.taxon.shorten_name()
+            observation_as_dict["lb_nom"] = o.taxon.lb_nom
             if "medias" in fields:
                 observation_as_dict["media"], observation_as_dict["has_media"] = (
                     o.taxon.get_main_media()

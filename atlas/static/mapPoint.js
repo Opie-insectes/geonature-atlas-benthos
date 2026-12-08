@@ -125,6 +125,7 @@ function loadPoints() {
         type: "get",
         data: {
             cd_ref: cd_ref,
+            fields: "taxons",
         },
     }).done(function (observations) {
         $("#loaderSpinner").hide();

@@ -41,27 +41,28 @@ function clearObservationsFeatureGroup() {
 function generateObservationPopup(feature) {
     // Génération popup des observations
     popupContent = '';
-    // S'il faut lier à une fiche espèce.
-    if (feature.properties.taxon) {
-        popupContent = `<b>Espèce&nbsp;: </b> ${feature.properties.taxon} <br>`;
-    }
-    
+
     popupContent += `
+        <b>UUID&nbsp;: </b> ${feature.properties.uuid_observation} <br>
         <b>Date&nbsp;: </b> ${feature.properties.date_min.replaceAll("-", "/")} <br>
         <b>Altitude&nbsp;: </b> ${feature.properties.altitude_retenue}
-        ${observersTxt(feature)} <br>
-        <b>UUID&nbsp;: </b> ${feature.properties.uuid_observation}
+        ${observersTxt(feature)}
     `;
 
-    // Si on n'est pas déjà sur la fiche espèce concernée, on l'ajoute en lien.
-    speciesUrl = `${window.LANGUAGE_PREFIXED_URL_APPLICATION}/taxon/${feature.properties.cd_ref}`;
-    if (speciesUrl !== window.location.pathname) {
-        popupContent += ` <br> <a href='${speciesUrl}'> Fiche espèce </a>`;
-    }
-        
     // Vérifie si le champ effectif est rempli.
     if (feature.properties.effectif_total !== undefined) {
-        popupContent += ` <br> <b>Effectif: </b>${feature.properties.effectif_total}`;
+        popupContent += ` <br> <b>Effectif&nbsp;: </b>${feature.properties.effectif_total}`;
+    }
+
+    // Si l'observation concerne un autre taxon que celui de la fiche en cours, on l'ajoute en lien.
+    const isCurrentTaxon = (
+        cd_ref !== undefined
+        && feature.properties.cd_ref !== undefined
+        && Number(cd_ref) === Number(feature.properties.cd_ref)
+    );
+    if (!isCurrentTaxon && feature.properties.lb_nom) {
+        const taxonUrl = `${window.LANGUAGE_PREFIXED_URL_APPLICATION}/taxon/${feature.properties.cd_ref}`;
+        popupContent += ` <br> <a href='${taxonUrl}'> Taxon&nbsp;: <i>${feature.properties.lb_nom}</i> </a>`;
     }
 
     return popupContent;
@@ -475,7 +476,7 @@ function observersTxt(feature) {
 
 // Popup Point
 function onEachFeaturePointSpecies(feature, layer) {
-    popupContent = generateObservationPopup(feature, false);
+    popupContent = generateObservationPopup(feature);
     layer.bindPopup(popupContent);
 }
 
@@ -739,7 +740,7 @@ function displayMarkerLayerFicheEspece(
 /* *** Point ****/
 
 function onEachFeaturePoint(feature, layer) {
-    popupContent = generateObservationPopup(feature, true);
+    popupContent = generateObservationPopup(feature);
     layer.bindPopup(popupContent);
 }
 

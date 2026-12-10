@@ -1,4 +1,4 @@
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 
 from atlas.env import db
 from atlas.modeles.entities.vmAreas import VmAreas
@@ -15,10 +15,7 @@ def getResponsabilities(cd_ref: int):
         for region in vmAreasRepository.getAreasByType("REG")
     }
 
-    taxons = (
-        db.session.query(func.atlas.find_all_taxons_childs(cd_ref))
-        .cte('taxons')
-    )
+    children = select(func.atlas.find_all_taxons_childs(cd_ref))
     query = (
         select(
             VmRegionalResponsibilities.id_area,
@@ -26,7 +23,12 @@ def getResponsabilities(cd_ref: int):
             VmRegionalResponsibilities.percentage,
         )
         .join(VmAreas, VmAreas.id_area == VmRegionalResponsibilities.id_area)
-        .where(VmRegionalResponsibilities.cd_ref.in_(taxons))
+        .where(
+            or_(
+                VmRegionalResponsibilities.cd_ref == cd_ref,
+                VmRegionalResponsibilities.cd_ref.in_(children)
+            )
+        )
     )
     for row in db.session.execute(query).all():
         if row.percentage > 0:

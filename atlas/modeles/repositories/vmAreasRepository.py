@@ -300,10 +300,7 @@ def getTaxonAreaByRange(cd_ref: int, area_type: str):
     """Get the taxon-by-area data by year ranges."""
     total_mailles = countAreasByType(area_type)
 
-    taxons = (
-        db.session.query(func.atlas.find_all_taxons_childs(cd_ref))
-        .cte('taxons')
-    )
+    children = select(func.atlas.find_all_taxons_childs(cd_ref))
     datapoints = (
         # We fetch the area count from the range view but also the cumulative
         # count from the cumul view.
@@ -325,7 +322,10 @@ def getTaxonAreaByRange(cd_ref: int, area_type: str):
             ),
         ))
         .filter(
-            VmTaxonAreaByRange.cd_ref.in_(taxons),
+            or_(
+                VmTaxonAreaByRange.cd_ref == cd_ref,
+                VmTaxonAreaByRange.cd_ref.in_(children),
+            ),
             VmBibAreasTypes.type_code == area_type,
         )
         .group_by(

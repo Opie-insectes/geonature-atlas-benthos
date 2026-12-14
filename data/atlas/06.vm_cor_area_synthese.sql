@@ -28,7 +28,7 @@ SELECT
     cas.id_area,
     bat.id_type,
     bat.type_code,
-    syn.unique_id_sinp_grp AS uuid_observation,
+    JSON_VALUE(syn.additional_data, '$.uuid_obs' RETURNING UUID) AS uuid_observation,
     CASE
         -- Si l'observation n'est pas sensible, tous les zonages sont valides
         WHEN (s.cd_sensitivity = '0' OR s.cd_sensitivity IS NULL) THEN TRUE

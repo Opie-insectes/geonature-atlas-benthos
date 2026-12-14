@@ -104,7 +104,7 @@ CREATE MATERIALIZED VIEW atlas.vm_observations_grp AS
         SELECT
             s.id_synthese,
             s.unique_id_sinp,
-            s.unique_id_sinp_grp,
+            JSON_VALUE(s.additional_data, '$.uuid_obs' RETURNING UUID) AS uuid_observation,
             c.geom_point AS the_geom_point,
             st_asgeojson(c.geom_point) AS geojson_point,
             c.cd_sensitivity,
@@ -112,9 +112,9 @@ CREATE MATERIALIZED VIEW atlas.vm_observations_grp AS
             s.date_max AS date_max,
             (s.altitude_min + s.altitude_max) / 2 AS altitude_retenue,
             s.observers AS observateurs,
+            s.determiner AS determinateurs,
             s.id_dataset,
-            tx.cd_ref,
-            tn.cd_nomenclature AS statut_valid
+            tx.cd_ref
         FROM gn_synthese.synthese AS s
         JOIN atlas.vm_observations_centroids AS c
             ON c.id_synthese = s.id_synthese
@@ -129,30 +129,25 @@ CREATE MATERIALIZED VIEW atlas.vm_observations_grp AS
         WHERE
             af.unique_acquisition_framework_id = :'acquisition_framework'
             AND tn.cd_nomenclature IN ('1', '2')
-    ),
-    observers AS (
-        SELECT DISTINCT ON (unique_id_sinp_grp) unique_id_sinp_grp, observers
-        FROM gn_synthese.synthese
-        ORDER BY unique_id_sinp_grp, observers
     )
     SELECT
-        unique_id_sinp_grp AS uuid_observation,
-        array_agg(id_synthese) AS id_observations,
-        array_agg(unique_id_sinp) AS uuid_denombrements,
+        uuid_observation,
+        array_agg(id_synthese ORDER BY id_synthese) AS id_observations,
+        array_agg(unique_id_sinp ORDER BY id_synthese) AS uuid_denombrements,
         the_geom_point, geojson_point,
         cd_sensitivity,
         date_min, date_max,
         altitude_retenue,
-        p.observers AS observateurs,
+        MIN(observateurs) AS observateurs,
         id_dataset,
         cd_ref
     FROM observations
-    JOIN observers p USING (unique_id_sinp_grp)
-    GROUP BY unique_id_sinp_grp,
+    WHERE uuid_observation IS NOT NULL
+    GROUP BY uuid_observation,
         the_geom_point, geojson_point, cd_sensitivity,
-        date_min, date_max, altitude_retenue, p.observers, id_dataset,
+        date_min, date_max, altitude_retenue, id_dataset,
         cd_ref
-    ORDER BY unique_id_sinp_grp
+    ORDER BY uuid_observation
 WITH DATA;
 
 CREATE UNIQUE INDEX ON atlas.vm_observations_grp

@@ -3,11 +3,10 @@
 import ast
 import json
 
-from sqlalchemy import cast, distinct, select
+from sqlalchemy import distinct, select
 from sqlalchemy.dialects.postgresql import array
 from sqlalchemy.sql.expression import func, and_, or_, nulls_first
 from sqlalchemy.sql.functions import coalesce
-from sqlalchemy.types import Integer
 
 from flask import current_app
 from werkzeug.exceptions import NotFound
@@ -22,7 +21,6 @@ from atlas.modeles.entities.vmAreas import (
 from atlas.modeles.entities.vmObservations import VmObservations
 from atlas.modeles.entities.vmTaxons import (
     VmTaxonArea,
-    VmTaxonAreaByCumul,
     VmTaxonAreaByRange,
     YearRanges,
 )
@@ -296,60 +294,91 @@ def countAreasByType(type_code: str):
     )
 
 
-def getTaxonAreaByRange(cd_ref: int, area_type: str):
-    """Get the taxon-by-area data by year ranges."""
+def getTaxonAreaByRange(cd_ref: int, area_type: str, include_children: bool = True):
+    """Get the taxon-by-area data by year ranges.
+
+    When ``include_children`` is enabled, observations from descendant taxa are
+    merged with the taxon's own observations. Areas are deduplicated before
+    counting so that the same ``id_area`` is not counted twice when both a
+    parent taxon and one of its children are observed there.
+    """
     total_mailles = countAreasByType(area_type)
 
-    children = select(func.atlas.find_all_taxons_childs(cd_ref))
-    datapoints = (
-        # We fetch the area count from the range view but also the cumulative
-        # count from the cumul view.
-        db.session.query(
-            func.count(VmTaxonAreaByRange.id_area).label("area_count"),
-            cast(VmTaxonAreaByCumul.cumul_distinct_areas, Integer).label("cumul"),
-            YearRanges.id_range,
+    taxon_filter = VmTaxonAreaByRange.cd_ref == cd_ref
+    if include_children:
+        children = select(func.atlas.find_all_taxons_childs(cd_ref))
+        taxon_filter = or_(
+            taxon_filter,
+            VmTaxonAreaByRange.cd_ref.in_(children),
         )
-        .select_from(VmTaxonAreaByRange)
+
+    # CTE area_ranges: distinct (area, range) pairs across the selected taxa.
+    area_ranges = (
+        select(VmTaxonAreaByRange.id_area, VmTaxonAreaByRange.id_range)
         .join(VmAreas, VmAreas.id_area == VmTaxonAreaByRange.id_area)
         .join(VmBibAreasTypes, VmBibAreasTypes.id_type == VmAreas.id_type)
-        .join(YearRanges, YearRanges.id_range == VmTaxonAreaByRange.id_range)
-        .outerjoin(VmTaxonAreaByCumul, and_(
-            VmTaxonAreaByCumul.cd_ref == VmTaxonAreaByRange.cd_ref,
-            VmTaxonAreaByCumul.id_type == VmAreas.id_type,
-            or_(
-                VmTaxonAreaByCumul.year_max == YearRanges.year_max,
-                and_(VmTaxonAreaByCumul.year_max == None, YearRanges.year_max == None)
-            ),
-        ))
-        .filter(
-            or_(
-                VmTaxonAreaByRange.cd_ref == cd_ref,
-                VmTaxonAreaByRange.cd_ref.in_(children),
-            ),
+        .where(
+            taxon_filter,
             VmBibAreasTypes.type_code == area_type,
         )
-        .group_by(
-            VmTaxonAreaByCumul.cumul_distinct_areas,
-            YearRanges.id_range,
-        )
-        .order_by(nulls_first(YearRanges.year_min))
-        .cte('datapoints')
+        .distinct()
+        .cte("area_ranges")
     )
+
+    # CTE range_counts: number of distinct areas observed in each range.
+    range_counts = (
+        select(
+            area_ranges.c.id_range,
+            func.count().label("area_count"),
+        )
+        .group_by(area_ranges.c.id_range)
+        .cte("range_counts")
+    )
+
+    # CTE first_seen: first range of each area (cumulative starts in 2000).
+    first_seen = (
+        select(
+            area_ranges.c.id_area,
+            func.min(area_ranges.c.id_range).label("id_range"),
+        )
+        .select_from(area_ranges)
+        .join(YearRanges, YearRanges.id_range == area_ranges.c.id_range)
+        .where(YearRanges.year_min.isnot(None))
+        .group_by(area_ranges.c.id_area)
+        .cte("first_seen")
+    )
+
+    # CTE cumul_counts: running total of new areas per first-seen range.
+    cumul_counts = (
+        select(
+            first_seen.c.id_range,
+            func.sum(func.count()).over(
+                order_by=first_seen.c.id_range,
+                rows=(None, 0),
+            ).label("cumul"),
+        )
+        .group_by(first_seen.c.id_range)
+        .cte("cumul_counts")
+    )
+
+    # Finally, the full query lists all ranges and joins the range area counts
+    # and the cumulative counts.
     query = (
         db.session.query(
             YearRanges.year_min,
             YearRanges.year_max,
-            coalesce(datapoints.c.area_count, 0).label("area_count"),
+            coalesce(range_counts.c.area_count, 0).label("area_count"),
             coalesce(
-                func.max(datapoints.c.cumul).over(
+                func.max(cumul_counts.c.cumul).over(
                     order_by=nulls_first(YearRanges.year_min),
-                    range_=(None, 0)
+                    range_=(None, 0),
                 ),
-                0
-            ).label("cumul")
+                0,
+            ).label("cumul"),
         )
         .select_from(YearRanges)
-        .outerjoin(datapoints, datapoints.c.id_range == YearRanges.id_range)
+        .outerjoin(range_counts, range_counts.c.id_range == YearRanges.id_range)
+        .outerjoin(cumul_counts, cumul_counts.c.id_range == YearRanges.id_range)
         .order_by(nulls_first(YearRanges.year_min))
     )
 
@@ -359,8 +388,8 @@ def getTaxonAreaByRange(cd_ref: int, area_type: str):
             "year_max": row.year_max,
             "count": row.area_count,
             "count_perc": row.area_count / total_mailles * 100,
-            "cumul": row.cumul,
-            "cumul_perc": row.cumul / total_mailles * 100,
+            "cumul": int(row.cumul),
+            "cumul_perc": int(row.cumul) / total_mailles * 100,
         }
         for row in query
     ]

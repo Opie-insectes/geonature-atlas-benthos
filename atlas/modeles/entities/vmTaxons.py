@@ -171,14 +171,3 @@ class VmTaxonAreaByRange(db.Model):
     id_area: Mapped[int] = mapped_column(primary_key=True)
     id_range: Mapped[int]
 
-
-class VmTaxonAreaByCumul(db.Model):
-    __tablename__ = "vm_cor_taxon_area_by_cumul"
-    __table_args__ = {"schema": "atlas"}
-
-    cd_ref: Mapped[int] = mapped_column(primary_key=True)
-    id_type: Mapped[int] = mapped_column(primary_key=True)
-    year_max: Mapped[int]
-    new_areas: Mapped[int]
-    cumul_distinct_areas: Mapped[int]
-

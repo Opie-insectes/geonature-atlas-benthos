@@ -46,8 +46,13 @@ function generateObservationPopup(feature) {
         <b>UUID&nbsp;: </b> ${feature.properties.uuid_observation} <br>
         <b>Date&nbsp;: </b> ${feature.properties.date_min.replaceAll("-", "/")} <br>
         <b>Altitude&nbsp;: </b> ${feature.properties.altitude_retenue}
-        ${observersTxt(feature)}
     `;
+
+    // Ajoute les observateurs / déterminateurs si la config l'autorise
+    // et que l'info est disponible.
+    if (observers = observersTxt(feature)) {
+        popupContent += observers;
+    }
 
     // Vérifie si le champ effectif est rempli.
     if (feature.properties.effectif_total !== undefined) {
@@ -467,9 +472,14 @@ function generateMap(zoomHomeButton) {
 }
 
 function observersTxt(feature) {
-    return configuration.DISPLAY_OBSERVERS
-        ? `</br><b> Observateur·ice·s&nbsp;: </b> ${feature.properties.observateurs}`
-        : "";
+    if (!configuration.DISPLAY_OBSERVERS)
+        return "";
+    let text = "";
+    if (observateurs = feature.properties.observateurs)
+        text += `<br> <b> Observateur·ice·s&nbsp;: </b> ${observateurs}`;
+    if (determinateurs = feature.properties.determinateurs)
+        text += `<br> <b> Déterminateur·ice·s&nbsp;: </b> ${determinateurs}`;
+    return text;
 }
 
 //****** Fonction fiche espècce ***********

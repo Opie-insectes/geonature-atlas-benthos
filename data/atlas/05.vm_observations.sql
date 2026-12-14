@@ -96,9 +96,8 @@ CREATE INDEX ON atlas.vm_observations
 -- A second observation VM that groups actual observations together:
 -- GN synthese splits determinations into individual rows whereas
 -- we want to have them grouped per actual observation in many cases.
--- For some reason, observers name are not always sorted the same way in the
--- multiple synthese rows that are part of one observation, so they prevent a
--- proper GROUP BY; this is why we have a distinct "observers" query.
+-- For some reason, observer/determiner names are not always ordered the same
+-- way across the synthese rows of one observation, so they are MIN'd here.
 CREATE MATERIALIZED VIEW atlas.vm_observations_grp AS
     WITH observations AS (
         SELECT
@@ -139,6 +138,7 @@ CREATE MATERIALIZED VIEW atlas.vm_observations_grp AS
         date_min, date_max,
         altitude_retenue,
         MIN(observateurs) AS observateurs,
+        MIN(determinateurs) AS determinateurs,
         id_dataset,
         cd_ref
     FROM observations

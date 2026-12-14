@@ -60,6 +60,7 @@ def getObservationsChilds(params: {}):
             VmObservationsGrp.date_min,
             VmObservationsGrp.date_max,
             VmObservationsGrp.observateurs,
+            VmObservationsGrp.determinateurs,
             VmObservationsGrp.altitude_retenue,
             VmObservationsGrp.cd_ref,
             VmObservationsGrp.cd_sensitivity,

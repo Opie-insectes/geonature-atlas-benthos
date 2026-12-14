@@ -72,6 +72,7 @@ class VmObservationsGrp(db.Model):
     date_min: Mapped[datetime.date] = mapped_column(index=True)
     date_max: Mapped[datetime.date] = mapped_column()
     observateurs: Mapped[str] = mapped_column(String(255))
+    determinateurs: Mapped[str] = mapped_column(String(255), nullable=True)
     altitude_retenue: Mapped[int] = mapped_column(index=True)
     cd_ref: Mapped[int] = mapped_column(ForeignKey("atlas.vm_taxons.cd_ref"), index=True)
     the_geom_point: Mapped[object] = mapped_column(Geometry(geometry_type="POINT", srid=4326))
@@ -87,6 +88,7 @@ class VmObservationsGrp(db.Model):
             "year": self.date_min.year if self.date_min else None,
             "uuid_observation": self.uuid_observation,
             "observateurs": self.observateurs,
+            "determinateurs": self.determinateurs,
             "altitude_retenue": self.altitude_retenue,
             "cd_ref": self.cd_ref,
             "cd_sensitivity": self.cd_sensitivity,

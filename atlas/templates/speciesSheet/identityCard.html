@@ -34,6 +34,7 @@
                     <div>
                         <p>
                             {{ taxon.taxonSearch.nom_complet_html|safe }}
+                            {% include 'templates/speciesSheet/_identityBadges.html' %}
                             {% if taxon.taxonSearch.nom_vern != None %}
                                 <br>{{ taxon.taxonSearch.nom_vern }}
                             {% endif %}

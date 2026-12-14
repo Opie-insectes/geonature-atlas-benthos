@@ -1,0 +1,8 @@
+{% if taxon.taxonSearch.tri_rang == 34 %} {# rang "agrégat" aka complexe #}
+    <span
+        class="badge text-bg-secondary"
+        data-bs-toggle="tooltip"
+        data-bs-placement="bottom"
+        title="{{ _('benthos.species.complex') }}"
+    >Complexe</span>
+{% endif %}

@@ -64,7 +64,7 @@ INSERT INTO atlas.bib_taxref_rangs (id_rang, nom_rang, tri_rang) VALUES
     ('SBSC', 'Sous-Section', 31),
     ('SER', 'Série', 32),
     ('SSER', 'Sous-Série', 33),
-    ('AGES', 'Agrégat', 34),
+    ('AGES', 'Complexe', 34),
     ('ES  ', 'Espèce', 35),
     ('SMES', 'Semi-espèce', 36),
     ('MES ', 'Micro-Espèce',37),

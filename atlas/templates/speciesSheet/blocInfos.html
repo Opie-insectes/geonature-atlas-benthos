@@ -83,5 +83,13 @@
                 {% endif %}
             </div>
         </div>
+
+        <div>
+            {% if not avancement or avancement != '<p>OK</p>' %} {# attributes are markdown'd #}
+            <div class="alert alert-warning mt-3 mb-0">
+                <strong>Attention</strong>&nbsp;: {{ _('benthos.species.sheet_in_progress') }}
+            </div>
+            {% endif %}
+        </div>
     </div>
 {% endblock %}

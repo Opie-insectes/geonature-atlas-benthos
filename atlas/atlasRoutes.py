@@ -174,6 +174,16 @@ def index():
     )
 
 
+@main.route("/espece/<int(signed=True):cd_nom>", methods=["GET", "POST"])
+def ancienneFicheEspece(cd_nom):
+    """Redirect the legacy /espece/<cd_nom> URL to /taxon/<cd_nom>."""
+    blueprint_name = request.endpoint.rsplit(".", 1)[0]
+    target_url = url_for(f"{blueprint_name}.ficheEspece", cd_nom=cd_nom)
+    if request.query_string:
+        target_url += "?" + request.query_string.decode("utf-8")
+    return redirect(target_url, code=301)
+
+
 @main.route("/taxon/<int(signed=True):cd_nom>", methods=["GET", "POST"])
 def ficheEspece(cd_nom):
     # Get cd_ref from cd_nom

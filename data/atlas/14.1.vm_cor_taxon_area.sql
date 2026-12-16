@@ -63,35 +63,3 @@ WITH DATA;
 
 CREATE UNIQUE INDEX ON atlas.vm_cor_taxon_area_by_range
     USING btree (cd_ref, id_area, id_range);
-
-
--- Calcul des responsabilités régionales.
-CREATE MATERIALIZED VIEW atlas.vm_regional_responsibilities AS
-    WITH mailles_per_region AS (
-        SELECT cd_ref, vla.id_area, COUNT(DISTINCT cta.id_area) AS num_mailles
-        FROM atlas.vm_cor_taxon_area_by_range cta
-        JOIN atlas.vm_cor_maille_region cmr ON cmr.id_maille = cta.id_area
-        JOIN atlas.vm_l_areas vla ON vla.id_area = cmr.id_region
-        JOIN ref_geo.bib_areas_types bat USING (id_type)
-        JOIN atlas.year_ranges yr USING (id_range)
-        WHERE bat.type_code = 'REG' AND yr.year_min IS NOT NULL
-        GROUP BY cd_ref, vla.id_area
-        ORDER BY cd_ref
-    ),
-    total_per_taxon AS (
-        SELECT cd_ref, SUM(num_mailles) AS total
-        FROM mailles_per_region
-        GROUP BY cd_ref
-    )
-    SELECT
-        cd_ref,
-        mpr.id_area,
-        mpr.num_mailles,
-        tpt.total AS total_mailles,
-        (mpr.num_mailles::numeric / tpt.total * 100)::numeric(5, 2) AS percentage
-    FROM mailles_per_region mpr
-    JOIN total_per_taxon tpt USING (cd_ref)
-WITH DATA;
-
-CREATE UNIQUE INDEX ON atlas.vm_regional_responsibilities
-    USING btree (cd_ref, id_area);

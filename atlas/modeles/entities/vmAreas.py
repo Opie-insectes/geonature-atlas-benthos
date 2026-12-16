@@ -42,6 +42,14 @@ class VmCorAreas(db.Model):
     id_area_parent: Mapped[int] = mapped_column(primary_key=True)
 
 
+class VmCorMailleRegion(db.Model):
+    __tablename__ = "vm_cor_maille_region"
+    __table_args__ = {"schema": "atlas"}
+
+    id_maille: Mapped[int] = mapped_column(primary_key=True)
+    id_region: Mapped[int] = mapped_column(primary_key=True)
+
+
 class VmCorAreaSynthese(db.Model):
     __tablename__ = "vm_cor_area_synthese"
     __table_args__ = {"schema": "atlas"}

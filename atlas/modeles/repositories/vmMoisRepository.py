@@ -55,7 +55,7 @@ def getMonthlyIndividualsPerLifeStage(cd_ref):
 
     return [
         {
-            "life_stage": inter.life_stage,
+            "life_stage": inter.life_stage or "Inconnu",
             "values": [getattr(inter, col) for col in MONTH_COLUMNS],
         }
         for inter in mesMois

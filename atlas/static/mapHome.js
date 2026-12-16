@@ -146,11 +146,11 @@ if (
     configuration.INTERACTIVE_MAP_LIST
 ) {
     $(".lastObslistItem").on("click", (elem) => {
-        const idObs = Number(elem.currentTarget.getAttribute("idObservation"));
+        const idObs = elem.currentTarget.getAttribute("idObservation");
         const layers = currentLayer._layers;
         let selectedLayer = null;
         for (var key in layers) {
-            if (layers[key].feature.properties.ids_obs.includes(idObs)) {
+            if ((layers[key].feature.properties.ids_obs || []).includes(idObs)) {
                 selectedLayer = layers[key];
                 break;
             }

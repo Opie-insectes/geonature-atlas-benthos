@@ -53,3 +53,6 @@ CREATE UNIQUE INDEX ON atlas.vm_cor_area_synthese
 
 CREATE INDEX ON atlas.vm_cor_area_synthese
     USING btree (id_area);
+
+CREATE INDEX ON atlas.vm_cor_area_synthese
+    USING btree (uuid_observation);

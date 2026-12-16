@@ -114,13 +114,11 @@ if (
     $(document).ready(function () {
         $(".lastObslistItem").on("click", (elem) => {
             refreshStyle(selectedLayers);
-            const idObs = Number(
-                elem.currentTarget.getAttribute("idObservation"),
-            );
+            const idObs = elem.currentTarget.getAttribute("idObservation");
             const layers = currentLayer._layers;
             let selectedLayer = null;
             for (var key in layers) {
-                if (layers[key].feature.properties.id_observation === idObs) {
+                if (String(layers[key].feature.properties.uuid_observation) === idObs) {
                     selectedLayer = layers[key];
                     break;
                 }

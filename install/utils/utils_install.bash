@@ -432,7 +432,9 @@ function createAtlasSchemaEntities() {
                 -v taxon_time="${time}" \
                 -v reader_user="${user_pg}" \
                 -v observation_data_source="${observation_data_source}" \
-                -v acquisition_framework="${acquisition_framework}"
+                -v acquisition_framework="${acquisition_framework}" \
+                -v taxa_orders="${taxa_orders}" \
+                -v taxa_families="${taxa_families}"
 
         script_result=$?
         time_diff="$((${SECONDS} - ${time_start}))"

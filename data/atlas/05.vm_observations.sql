@@ -71,6 +71,10 @@ CREATE MATERIALIZED VIEW atlas.vm_observations AS
             ON tn.id_nomenclature = s.id_nomenclature_valid_status
     WHERE
         af.unique_acquisition_framework_id = :'acquisition_framework'
+        AND (
+            tx.ordre IN (SELECT * FROM string_to_table(:'taxa_orders', ','))
+            OR tx.famille IN (SELECT * FROM string_to_table(:'taxa_families', ','))
+        )
         AND tn.cd_nomenclature IN ('1', '2')
     ORDER BY s.id_synthese
 WITH DATA;
@@ -127,6 +131,10 @@ CREATE MATERIALIZED VIEW atlas.vm_observations_grp AS
             ON tn.id_nomenclature = s.id_nomenclature_valid_status
         WHERE
             af.unique_acquisition_framework_id = :'acquisition_framework'
+            AND (
+                tx.ordre IN (SELECT * FROM string_to_table(:'taxa_orders', ','))
+                OR tx.famille IN (SELECT * FROM string_to_table(:'taxa_families', ','))
+            )
             AND tn.cd_nomenclature IN ('1', '2')
     )
     SELECT

@@ -12,7 +12,7 @@ CREATE MATERIALIZED VIEW atlas.vm_taxons_plus_observes AS
         m.url,
         m.chemin,
         m.id_type
-    FROM atlas.vm_observations_grp AS obs
+    FROM atlas.vm_observations_tax AS obs
         JOIN atlas.vm_taxons AS tax
             ON tax.cd_ref = obs.cd_ref
         LEFT JOIN atlas.vm_medias AS m

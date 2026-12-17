@@ -36,14 +36,14 @@ $function$
         REFRESH MATERIALIZED VIEW CONCURRENTLY atlas.vm_nomenclatures;
         REFRESH MATERIALIZED VIEW CONCURRENTLY atlas.vm_observations_centroids;
         REFRESH MATERIALIZED VIEW CONCURRENTLY atlas.vm_observations;
-        REFRESH MATERIALIZED VIEW CONCURRENTLY atlas.vm_observations_grp;
+        REFRESH MATERIALIZED VIEW CONCURRENTLY atlas.vm_observations_tax;
         REFRESH MATERIALIZED VIEW CONCURRENTLY atlas.vm_cor_area_synthese;
         REFRESH MATERIALIZED VIEW CONCURRENTLY atlas.vm_cor_maille_region;
         REFRESH MATERIALIZED VIEW CONCURRENTLY atlas.vm_taxons;
         REFRESH MATERIALIZED VIEW CONCURRENTLY atlas.vm_altitudes;
         REFRESH MATERIALIZED VIEW CONCURRENTLY atlas.vm_search_taxon;
         REFRESH MATERIALIZED VIEW CONCURRENTLY atlas.vm_mois;
-        REFRESH MATERIALIZED VIEW CONCURRENTLY atlas.vm_mois_grp;
+        REFRESH MATERIALIZED VIEW CONCURRENTLY atlas.vm_mois_tax;
         REFRESH MATERIALIZED VIEW CONCURRENTLY atlas.vm_medias;
         REFRESH MATERIALIZED VIEW CONCURRENTLY atlas.vm_cor_taxon_attribut;
         REFRESH MATERIALIZED VIEW CONCURRENTLY atlas.vm_taxons_plus_observes;
@@ -51,7 +51,7 @@ $function$
         REFRESH MATERIALIZED VIEW CONCURRENTLY atlas.vm_cor_taxon_area;
         REFRESH MATERIALIZED VIEW CONCURRENTLY atlas.vm_cor_taxon_area_by_range;
         REFRESH MATERIALIZED VIEW CONCURRENTLY atlas.vm_cor_maille_observation;
-        REFRESH MATERIALIZED VIEW CONCURRENTLY atlas.vm_cor_maille_observation_grp;
+        REFRESH MATERIALIZED VIEW CONCURRENTLY atlas.vm_cor_maille_observation_tax;
         REFRESH MATERIALIZED VIEW CONCURRENTLY atlas.vm_area_stats;
         REFRESH MATERIALIZED VIEW CONCURRENTLY atlas.vm_area_stats_by_taxonomy_group;
         REFRESH MATERIALIZED VIEW CONCURRENTLY atlas.vm_area_stats_by_organism;

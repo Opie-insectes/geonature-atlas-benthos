@@ -53,7 +53,7 @@ class VMCorMailleObservation(db.Model):
     type_code: Mapped[str] = mapped_column(String(25))
 
 
-class VmObservationsGrp(db.Model):
+class VmObservationsTax(db.Model):
     """
     Table des observations réelles.
 
@@ -62,7 +62,7 @@ class VmObservationsGrp(db.Model):
     contient en réalité des dénombrements (DescriptifSujet).
     """
 
-    __tablename__ = "vm_observations_grp"
+    __tablename__ = "vm_observations_tax"
     __table_args__ = {"schema": "atlas"}
 
     uuid_observation: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True)
@@ -97,12 +97,12 @@ class VmObservationsGrp(db.Model):
         }
 
 
-class VMCorMailleObservationGrp(db.Model):
+class VMCorMailleObservationTax(db.Model):
     """
     Table des observations par maille (version observation réelle)
     """
 
-    __tablename__ = "vm_cor_maille_observation_grp"
+    __tablename__ = "vm_cor_maille_observation_tax"
     __table_args__ = {"schema": "atlas"}
 
     id_maille: Mapped[int] = mapped_column(primary_key=True)

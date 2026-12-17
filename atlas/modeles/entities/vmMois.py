@@ -23,8 +23,8 @@ class VmMois(db.Model):
     _12: Mapped[int] = mapped_column()
 
 
-class VmMoisGrp(db.Model):
-    __tablename__ = "vm_mois_grp"
+class VmMoisTax(db.Model):
+    __tablename__ = "vm_mois_tax"
     __table_args__ = {"schema": "atlas"}
 
     cd_ref: Mapped[int] = mapped_column(primary_key=True)

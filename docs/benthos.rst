@@ -34,5 +34,5 @@ d'une seule.
 Base de données
 ===============
 
-Ajout de ``vm_observations_grp`` : cette VM est similaire à ``vm_observations``
+Ajout de ``vm_observations_tax`` : cette VM est similaire à ``vm_observations``
 mais regroupe les lignes de synthèse correspondant à une même observation.

@@ -102,7 +102,7 @@ CREATE INDEX ON atlas.vm_observations
 -- we want to have them grouped per actual observation in many cases.
 -- For some reason, observer/determiner names are not always ordered the same
 -- way across the synthese rows of one observation, so they are MIN'd here.
-CREATE MATERIALIZED VIEW atlas.vm_observations_grp AS
+CREATE MATERIALIZED VIEW atlas.vm_observations_tax AS
     WITH observations AS (
         SELECT
             s.id_synthese,
@@ -159,20 +159,20 @@ CREATE MATERIALIZED VIEW atlas.vm_observations_grp AS
     ORDER BY uuid_observation
 WITH DATA;
 
-CREATE UNIQUE INDEX ON atlas.vm_observations_grp
+CREATE UNIQUE INDEX ON atlas.vm_observations_tax
     USING btree (uuid_observation);
 
-CREATE INDEX ON atlas.vm_observations_grp
+CREATE INDEX ON atlas.vm_observations_tax
     USING btree (cd_ref);
 
-CREATE INDEX ON atlas.vm_observations_grp
+CREATE INDEX ON atlas.vm_observations_tax
     USING btree (altitude_retenue);
 
-CREATE INDEX ON atlas.vm_observations_grp
+CREATE INDEX ON atlas.vm_observations_tax
     USING btree (date_min);
 
-CREATE INDEX ON atlas.vm_observations_grp
+CREATE INDEX ON atlas.vm_observations_tax
     USING btree (cd_sensitivity);
 
-CREATE INDEX ON atlas.vm_observations_grp
+CREATE INDEX ON atlas.vm_observations_tax
     USING gist (the_geom_point);

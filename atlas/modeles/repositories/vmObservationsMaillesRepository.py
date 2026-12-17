@@ -6,8 +6,8 @@ from sqlalchemy.sql import func, any_, literal, cast, select, exists, true, or_
 from sqlalchemy import Interval, distinct
 
 from atlas.modeles.entities.vmObservations import (
-    VmObservationsGrp,
-    VMCorMailleObservationGrp,
+    VmObservationsTax,
+    VMCorMailleObservationTax,
 )
 from atlas.modeles.entities.vmAreas import VmAreas, VmCorAreaSynthese
 from atlas.env import db
@@ -60,38 +60,38 @@ def getObservationsMaillesChilds(params={}):
         taxons_ids.append(int(params["cd_ref"]))
 
     query_select = [
-        VMCorMailleObservationGrp.id_maille,
+        VMCorMailleObservationTax.id_maille,
         VmAreas.area_geojson,
         VmAreas.area_name,
-        VMCorMailleObservationGrp.type_code,
-        VmObservationsGrp.cd_sensitivity,
-        func.max(func.date_part("year", VmObservationsGrp.date_max)).label("last_obs_year"),
-        func.count(VmObservationsGrp.uuid_observation).label("obs_nbr"),
+        VMCorMailleObservationTax.type_code,
+        VmObservationsTax.cd_sensitivity,
+        func.max(func.date_part("year", VmObservationsTax.date_max)).label("last_obs_year"),
+        func.count(VmObservationsTax.uuid_observation).label("obs_nbr"),
     ]
     if "ids_obs" in fields:
-        query_select.append(func.array_agg(VmObservationsGrp.uuid_observation).label("ids_obs"))
+        query_select.append(func.array_agg(VmObservationsTax.uuid_observation).label("ids_obs"))
     query = (
         select(*query_select)
-        .select_from(VmObservationsGrp)
+        .select_from(VmObservationsTax)
         .join(
-            VMCorMailleObservationGrp,
-            VMCorMailleObservationGrp.uuid_observation == VmObservationsGrp.uuid_observation,
+            VMCorMailleObservationTax,
+            VMCorMailleObservationTax.uuid_observation == VmObservationsTax.uuid_observation,
         )
-        .join(VmAreas, VmAreas.id_area == VMCorMailleObservationGrp.id_maille)
+        .join(VmAreas, VmAreas.id_area == VMCorMailleObservationTax.id_maille)
         .group_by(
-            VMCorMailleObservationGrp.id_maille,
+            VMCorMailleObservationTax.id_maille,
             VmAreas.area_geojson,
             VmAreas.area_name,
-            VMCorMailleObservationGrp.type_code,
-            VmObservationsGrp.cd_sensitivity,
+            VMCorMailleObservationTax.type_code,
+            VmObservationsTax.cd_sensitivity,
         )
     )
     if taxons_ids:
-        query = query.where(VmObservationsGrp.cd_ref == any_(taxons_ids))
+        query = query.where(VmObservationsTax.cd_ref == any_(taxons_ids))
     if year_min and year_max:
         query = query.where(
-            (VmObservationsGrp.date_min >= datetime(int(year_min), 1, 1))
-            & (VmObservationsGrp.date_max <= datetime(int(year_max), 12, 31))
+            (VmObservationsTax.date_min >= datetime(int(year_min), 1, 1))
+            & (VmObservationsTax.date_max <= datetime(int(year_max), 12, 31))
         )
     if id_area:
         query = query.where(
@@ -100,13 +100,13 @@ def getObservationsMaillesChilds(params={}):
                 .select_from(VmCorAreaSynthese)
                 .where(
                     (VmCorAreaSynthese.id_area == id_area)
-                    & (VmCorAreaSynthese.uuid_observation == VmObservationsGrp.uuid_observation)
+                    & (VmCorAreaSynthese.uuid_observation == VmObservationsTax.uuid_observation)
                 )
             )
         )
     if last_obs:
         query = query.where(
-            VmObservationsGrp.date_min >= func.current_timestamp() - cast(literal(last_obs), Interval)
+            VmObservationsTax.date_min >= func.current_timestamp() - cast(literal(last_obs), Interval)
         )
 
     return FeatureCollection(
@@ -134,15 +134,15 @@ def countObservationsMaillesChilds(cd_ref):
     Compte le nombre de maille où ce taxon et les taxons inférieurs ont été observés.
     """
     query = (
-        select(func.count(distinct(VMCorMailleObservationGrp.id_maille)))
+        select(func.count(distinct(VMCorMailleObservationTax.id_maille)))
         .join(
-            VmObservationsGrp,
-            VmObservationsGrp.uuid_observation == VMCorMailleObservationGrp.uuid_observation,
+            VmObservationsTax,
+            VmObservationsTax.uuid_observation == VMCorMailleObservationTax.uuid_observation,
         )
         .where(
             or_(
-                VmObservationsGrp.cd_ref == cd_ref,
-                VmObservationsGrp.cd_ref.in_(select(func.atlas.find_all_taxons_childs(cd_ref)))
+                VmObservationsTax.cd_ref == cd_ref,
+                VmObservationsTax.cd_ref.in_(select(func.atlas.find_all_taxons_childs(cd_ref)))
             )
         )
     )

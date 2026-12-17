@@ -1,7 +1,7 @@
 # -*- coding:utf-8 -*-
 
 from sqlalchemy.sql import extract, func, select, or_
-from atlas.modeles.entities.vmMois import VmMois, VmMoisGrp
+from atlas.modeles.entities.vmMois import VmMois, VmMoisTax
 from atlas.modeles.entities.vmNomenclatures import VmNomenclatures
 from atlas.env import db
 from atlas.utils import get_locale
@@ -21,9 +21,9 @@ def getMonthlyObservations(cd_ref):
 
     mesMois = (
         db.session.query(
-            *[func.sum(getattr(VmMoisGrp, col)).label(col) for col in MONTH_COLUMNS],
+            *[func.sum(getattr(VmMoisTax, col)).label(col) for col in MONTH_COLUMNS],
         )
-        .filter(or_(VmMoisGrp.cd_ref.in_(childs_ids), VmMoisGrp.cd_ref == cd_ref))
+        .filter(or_(VmMoisTax.cd_ref.in_(childs_ids), VmMoisTax.cd_ref == cd_ref))
         .one()
     )
 

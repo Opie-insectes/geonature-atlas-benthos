@@ -22,12 +22,12 @@ CREATE UNIQUE INDEX ON atlas.vm_cor_maille_observation
 CREATE INDEX ON atlas.vm_cor_maille_observation
     USING btree (id_observation);
 
-CREATE MATERIALIZED VIEW atlas.vm_cor_maille_observation_grp AS
+CREATE MATERIALIZED VIEW atlas.vm_cor_maille_observation_tax AS
     SELECT DISTINCT
         cas.id_area AS id_maille,
         cas.type_code,
         cas.uuid_observation
-    FROM atlas.vm_observations_grp AS o
+    FROM atlas.vm_observations_tax AS o
         JOIN atlas.vm_cor_area_synthese AS cas
             ON cas.uuid_observation = o.uuid_observation
         JOIN atlas.vm_cor_sensitivity_area_type AS csat
@@ -37,8 +37,8 @@ CREATE MATERIALIZED VIEW atlas.vm_cor_maille_observation_grp AS
             )
 WITH DATA;
 
-CREATE UNIQUE INDEX ON atlas.vm_cor_maille_observation_grp
+CREATE UNIQUE INDEX ON atlas.vm_cor_maille_observation_tax
     USING btree (id_maille, uuid_observation);
 
-CREATE INDEX ON atlas.vm_cor_maille_observation_grp
+CREATE INDEX ON atlas.vm_cor_maille_observation_tax
     USING btree (uuid_observation);

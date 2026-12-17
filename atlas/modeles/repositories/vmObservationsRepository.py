@@ -10,7 +10,7 @@ from sqlalchemy.orm import joinedload, load_only, raiseload
 
 from atlas.modeles import utils
 from atlas.modeles.repositories.vmMedias import VmMedias
-from atlas.modeles.entities.vmObservations import VmObservationsGrp
+from atlas.modeles.entities.vmObservations import VmObservationsTax
 from atlas.modeles.entities.vmTaxons import VmTaxons
 from atlas.modeles.entities.vmTaxref import VmTaxref
 from atlas.modeles.entities.vmAreas import VmCorAreaSynthese, VmAreasWithObs
@@ -48,24 +48,24 @@ def getObservationsChilds(params: {}):
     fields: list = params.get("fields", "").split(",")
 
     # Charger l'entité ORM mais seulement les colonnes nécessaires (optimisation perf)
-    query = select(VmObservationsGrp)
+    query = select(VmObservationsTax)
     if "taxons" in fields:
-        _joinedload = joinedload(VmObservationsGrp.taxon)
+        _joinedload = joinedload(VmObservationsTax.taxon)
         if "medias" in fields:
             _joinedload = _joinedload.joinedload(VmTaxons.main_media)
         query = query.options(_joinedload)
     query = query.options(
         load_only(
-            VmObservationsGrp.uuid_observation,
-            VmObservationsGrp.date_min,
-            VmObservationsGrp.date_max,
-            VmObservationsGrp.observateurs,
-            VmObservationsGrp.determinateurs,
-            VmObservationsGrp.altitude_retenue,
-            VmObservationsGrp.cd_ref,
-            VmObservationsGrp.cd_sensitivity,
-            VmObservationsGrp.geojson_point,
-            VmObservationsGrp.additional_data,
+            VmObservationsTax.uuid_observation,
+            VmObservationsTax.date_min,
+            VmObservationsTax.date_max,
+            VmObservationsTax.observateurs,
+            VmObservationsTax.determinateurs,
+            VmObservationsTax.altitude_retenue,
+            VmObservationsTax.cd_ref,
+            VmObservationsTax.cd_sensitivity,
+            VmObservationsTax.geojson_point,
+            VmObservationsTax.additional_data,
         )
     )
     query = query.options(raiseload("*"))
@@ -73,8 +73,8 @@ def getObservationsChilds(params: {}):
         subquery = select(func.atlas.find_all_taxons_childs(cd_ref))
         query = query.filter(
             or_(
-                VmObservationsGrp.cd_ref.in_(subquery),
-                VmObservationsGrp.cd_ref == cd_ref,
+                VmObservationsTax.cd_ref.in_(subquery),
+                VmObservationsTax.cd_ref == cd_ref,
             )
         )
     if id_area:
@@ -84,14 +84,14 @@ def getObservationsChilds(params: {}):
                 .select_from(VmCorAreaSynthese)
                 .where(
                     (VmCorAreaSynthese.id_area == params["id_area"])
-                    & (VmCorAreaSynthese.uuid_observation == VmObservationsGrp.uuid_observation)
+                    & (VmCorAreaSynthese.uuid_observation == VmObservationsTax.uuid_observation)
                     & (VmCorAreaSynthese.is_valid_for_display.is_(True))
                 )
             )
         )
     if last_obs:
         query = query.where(
-            VmObservationsGrp.date_min >= func.current_timestamp() - cast(literal(last_obs), Interval)
+            VmObservationsTax.date_min >= func.current_timestamp() - cast(literal(last_obs), Interval)
         )
     if limit:
         query = query.limit(limit)
@@ -100,7 +100,7 @@ def getObservationsChilds(params: {}):
 
     # Exécuter la requête
     observations = (
-        db.session.execute(query.order_by(VmObservationsGrp.date_max.desc())).scalars().all()
+        db.session.execute(query.order_by(VmObservationsTax.date_max.desc())).scalars().all()
     )
 
     # Construire le GeoJSON
@@ -164,8 +164,8 @@ def getObservers(cd_ref):
     )
     taxons = [cd_ref] + childs_ids
 
-    req = select(distinct(VmObservationsGrp.observateurs).label("observateurs")).filter(
-        VmObservationsGrp.cd_ref == func.any(array(taxons))
+    req = select(distinct(VmObservationsTax.observateurs).label("observateurs")).filter(
+        VmObservationsTax.cd_ref == func.any(array(taxons))
     )
     results = db.session.execute(req).all()
     return observersParser(results)
@@ -173,8 +173,8 @@ def getObservers(cd_ref):
 
 def getGroupeObservers(groupe):
     subquery = select(VmTaxons.cd_ref).filter(VmTaxons.group2_inpn == groupe)
-    req = select(distinct(VmObservationsGrp.observateurs).label("observateurs")).filter(
-        VmObservationsGrp.cd_ref.in_(subquery)
+    req = select(distinct(VmObservationsTax.observateurs).label("observateurs")).filter(
+        VmObservationsTax.cd_ref.in_(subquery)
     )
     results = db.session.execute(req).all()
     return observersParser(results)
@@ -182,8 +182,8 @@ def getGroupeObservers(groupe):
 
 def getObserversArea_bis(id_area):
     req = (
-        select(distinct(VmObservationsGrp.observateurs).label("observateurs"))
-        .join(VmCorAreaSynthese, VmCorAreaSynthese.uuid_observation == VmObservationsGrp.uuid_observation)
+        select(distinct(VmObservationsTax.observateurs).label("observateurs"))
+        .join(VmCorAreaSynthese, VmCorAreaSynthese.uuid_observation == VmObservationsTax.uuid_observation)
         .filter(VmCorAreaSynthese.id_area == id_area)
     )
     results = db.session.execute(req).all()
@@ -192,7 +192,7 @@ def getObserversArea_bis(id_area):
 
 def statIndex():
     result = {"nbTotalObs": None, "nbTotalTaxons": None, "town": None, "photo": None}
-    req = select(func.count(VmObservationsGrp.uuid_observation).label("count"))
+    req = select(func.count(VmObservationsTax.uuid_observation).label("count"))
     results = db.session.execute(req).all()
     for r in results:
         result["nbTotalObs"] = r.count
@@ -231,10 +231,10 @@ def genericStat(tab):
         colonne_rang = getattr(VmTaxons, rang)
         req = (
             select(
-                func.count(distinct(VmObservationsGrp.uuid_observation)).label("nb_obs"),
+                func.count(distinct(VmObservationsTax.uuid_observation)).label("nb_obs"),
                 func.count(distinct(VmTaxons.cd_ref)).label("nb_taxons"),
             )
-            .join(VmObservationsGrp, VmObservationsGrp.cd_ref == VmTaxons.cd_ref)
+            .join(VmObservationsTax, VmObservationsTax.cd_ref == VmTaxons.cd_ref)
             .filter(colonne_rang.in_(nomTaxon))
         )
         results = db.session.execute(req).all()
@@ -293,9 +293,9 @@ def genericStatMedias(tab):
 def getLastDiscoveries():
     id_type = current_app.config["ATTR_MAIN_PHOTO"]
     subreq = (
-        select(func.date(func.min(VmObservationsGrp.date_max)).label("date"), VmObservationsGrp.cd_ref)
-        .group_by(VmObservationsGrp.cd_ref)
-        .order_by(func.date(func.min(VmObservationsGrp.date_max)).desc())
+        select(func.date(func.min(VmObservationsTax.date_max)).label("date"), VmObservationsTax.cd_ref)
+        .group_by(VmObservationsTax.cd_ref)
+        .order_by(func.date(func.min(VmObservationsTax.date_max)).desc())
         .subquery("t")
     )
     req = (

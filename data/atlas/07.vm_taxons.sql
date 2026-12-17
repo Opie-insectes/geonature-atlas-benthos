@@ -6,7 +6,7 @@ CREATE MATERIALIZED VIEW atlas.vm_taxons AS
             min(date_part('year'::text, date_min)) AS yearmin,
             max(date_part('year'::text, date_max)) AS yearmax,
             count(uuid_observation) AS nb_obs
-        FROM atlas.vm_observations_grp
+        FROM atlas.vm_observations_tax
         GROUP BY cd_ref
     ),
     taxons_infos AS (

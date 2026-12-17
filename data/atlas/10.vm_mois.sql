@@ -115,77 +115,77 @@ CREATE UNIQUE INDEX ON atlas.vm_mois
     USING btree (cd_ref, id_nomenclature_life_stage);
 
 -- Vue des observations (évènements+taxons) par mois.
-CREATE materialized view atlas.vm_mois_grp AS
+CREATE materialized view atlas.vm_mois_tax AS
     WITH
         _01 AS (
             SELECT cd_ref, count(*) AS nb
-            FROM atlas.vm_observations_grp
+            FROM atlas.vm_observations_tax
             WHERE EXTRACT(MONTH FROM date_min) = 1 AND NOT EXTRACT(DAY FROM date_min) = 1
             GROUP BY cd_ref
         ),
         _02 AS (
             SELECT cd_ref, count(*) AS nb
-            FROM atlas.vm_observations_grp
+            FROM atlas.vm_observations_tax
             WHERE EXTRACT(MONTH FROM date_min) = 2
             GROUP BY cd_ref
         ),
         _03 AS (
             SELECT cd_ref, count(*) AS nb
-            FROM atlas.vm_observations_grp
+            FROM atlas.vm_observations_tax
             WHERE EXTRACT(MONTH FROM date_min) = 3
             GROUP BY cd_ref
         ),
         _04 AS (
             SELECT cd_ref, count(*) AS nb
-            FROM atlas.vm_observations_grp
+            FROM atlas.vm_observations_tax
             WHERE EXTRACT(MONTH FROM date_min) = 4
             GROUP BY cd_ref
         ),
         _05 AS (
             SELECT cd_ref, count(*) AS nb
-            FROM atlas.vm_observations_grp
+            FROM atlas.vm_observations_tax
             WHERE EXTRACT(MONTH FROM date_min) = 5
             GROUP BY cd_ref
         ),
         _06 AS (
             SELECT cd_ref, count(*) AS nb
-            FROM atlas.vm_observations_grp
+            FROM atlas.vm_observations_tax
             WHERE EXTRACT(MONTH FROM date_min) = 6
             GROUP BY cd_ref
         ),
         _07 AS (
             SELECT cd_ref, count(*) AS nb
-            FROM atlas.vm_observations_grp
+            FROM atlas.vm_observations_tax
             WHERE EXTRACT(MONTH FROM date_min) = 7
             GROUP BY cd_ref
         ),
         _08 AS (
             SELECT cd_ref, count(*) AS nb
-            FROM atlas.vm_observations_grp
+            FROM atlas.vm_observations_tax
             WHERE EXTRACT(MONTH FROM date_min) = 8
             GROUP BY cd_ref
         ),
         _09 AS (
             SELECT cd_ref, count(*) AS nb
-            FROM atlas.vm_observations_grp
+            FROM atlas.vm_observations_tax
             WHERE EXTRACT(MONTH FROM date_min) = 9
             GROUP BY cd_ref
         ),
         _10 AS (
             SELECT cd_ref, count(*) AS nb
-            FROM atlas.vm_observations_grp
+            FROM atlas.vm_observations_tax
             WHERE EXTRACT(MONTH FROM date_min) = 10
             GROUP BY cd_ref
         ),
         _11 AS (
             SELECT cd_ref, count(*) AS nb
-            FROM atlas.vm_observations_grp
+            FROM atlas.vm_observations_tax
             WHERE EXTRACT(MONTH FROM date_min) = 11
             GROUP BY cd_ref
         ),
         _12 AS (
             SELECT cd_ref, count(*) AS nb
-            FROM atlas.vm_observations_grp
+            FROM atlas.vm_observations_tax
             WHERE EXTRACT(MONTH FROM date_min) = 12
             GROUP BY cd_ref
         )
@@ -220,5 +220,5 @@ CREATE materialized view atlas.vm_mois_grp AS
     ORDER BY o.cd_ref
 WITH DATA;
 
-CREATE UNIQUE INDEX ON atlas.vm_mois_grp
+CREATE UNIQUE INDEX ON atlas.vm_mois_tax
     USING btree (cd_ref);

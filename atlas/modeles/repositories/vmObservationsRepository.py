@@ -65,6 +65,7 @@ def getObservationsChilds(params: {}):
             VmObservationsGrp.cd_ref,
             VmObservationsGrp.cd_sensitivity,
             VmObservationsGrp.geojson_point,
+            VmObservationsGrp.additional_data,
         )
     )
     query = query.options(raiseload("*"))

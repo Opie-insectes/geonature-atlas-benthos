@@ -70,6 +70,16 @@ function generateObservationPopup(feature) {
         popupContent += ` <br> <a href='${taxonUrl}'> Taxon&nbsp;: <i>${feature.properties.lb_nom}</i> </a>`;
     }
 
+    const locType = feature.properties.additional_data?.loc_type;
+    if (locType) {
+        const locTypeName = window.i18n['benthos.species.loc_type.' + locType.toLowerCase()];
+        popupContent += ` <br> <b>Type de localisation&nbsp;: </b>${locTypeName}`;
+        const locTypeDesc = window.i18n['benthos.species.loc_type.' + locType.toLowerCase() + '.description'];
+        if (locTypeDesc) {
+            popupContent += ` <br><br> <span class="text-muted">${locTypeDesc}</span>`;
+        }
+    }
+
     return popupContent;
 }
 

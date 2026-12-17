@@ -117,7 +117,8 @@ CREATE MATERIALIZED VIEW atlas.vm_observations_grp AS
             s.observers AS observateurs,
             s.determiner AS determinateurs,
             s.id_dataset,
-            tx.cd_ref
+            tx.cd_ref,
+            s.additional_data - 'uuid_obs' AS additional_data
         FROM gn_synthese.synthese AS s
         JOIN atlas.vm_observations_centroids AS c
             ON c.id_synthese = s.id_synthese
@@ -148,13 +149,13 @@ CREATE MATERIALIZED VIEW atlas.vm_observations_grp AS
         MIN(observateurs) AS observateurs,
         MIN(determinateurs) AS determinateurs,
         id_dataset,
-        cd_ref
+        cd_ref,
+        additional_data
     FROM observations
     WHERE uuid_observation IS NOT NULL
-    GROUP BY uuid_observation,
-        the_geom_point, geojson_point, cd_sensitivity,
-        date_min, date_max, altitude_retenue, id_dataset,
-        cd_ref
+    GROUP BY
+        uuid_observation, the_geom_point, geojson_point, cd_sensitivity,
+        date_min, date_max, altitude_retenue, id_dataset, cd_ref, additional_data
     ORDER BY uuid_observation
 WITH DATA;
 

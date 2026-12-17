@@ -79,6 +79,7 @@ class VmObservationsGrp(db.Model):
     geojson_point: Mapped[str] = mapped_column(Text)
     cd_sensitivity: Mapped[str] = mapped_column(String(255))
     id_dataset: Mapped[int] = mapped_column()
+    additional_data: Mapped[dict] = mapped_column(JSONB, nullable=True)
     taxon: Mapped[VmTaxons] = relationship(VmTaxons)
 
     def as_dict(self):
@@ -92,6 +93,7 @@ class VmObservationsGrp(db.Model):
             "altitude_retenue": self.altitude_retenue,
             "cd_ref": self.cd_ref,
             "cd_sensitivity": self.cd_sensitivity,
+            "additional_data": self.additional_data,
         }
 
 

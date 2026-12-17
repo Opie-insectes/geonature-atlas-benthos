@@ -507,6 +507,7 @@ function selectMaille(layer) {
     }
     selectedMailleLayer = layer;
     layer.setStyle(styleMailleClickedOrHover(layer));
+    return layer;
 }
 
 let hoveredMailleLayer = null;

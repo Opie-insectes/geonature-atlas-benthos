@@ -8,8 +8,9 @@ atlas/configuration/settings.ini
 atlas/static/node_modules/
 
 atlas/static/custom/*
-!atlas/static/custom/.gitkeep
 !atlas/static/custom/custom.css
+!atlas/static/custom/translations_override/
+atlas/static/custom/translations_override/**/*.mo
 
 # Docs
 docs/_build

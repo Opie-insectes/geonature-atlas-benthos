@@ -1,0 +1,87 @@
+msgid "welcome.message"
+msgstr "Bienvenue sur l'atlas des insectes aquatiques"
+
+msgid "home.introduction.message"
+msgstr ""
+"Cet atlas présente les données produites et recueillies lors des inventaires du groupe Opie-benthos, concernant plusieurs groupes d'insectes aquatiques,"
+" à travers des monographies d'espèces à la pointe de la connaissance entomologique."
+"<br><br>"
+"Basé sur les logiciels GeoNature et GeoNature-atlas, l'atlas est organisé par inventaire, et se lance en 2026 avec un premier atlas pour les Plécoptères de France métropolitaine."
+
+msgid "percentage"
+msgstr "Pourcentage"
+
+msgid "historical_data"
+msgstr "Données historiques"
+
+msgid "present"
+msgstr "présent"
+
+msgid "species.infos"
+msgstr "Informations"
+
+msgid "alt.classes.obs"
+msgstr "Classes d'altitudes"
+
+msgid "monthly.obs"
+msgstr "Observations mensuelles"
+
+msgid "benthos.species.complex"
+msgstr "La taxonomie est actuellement en révision et ce taxon est considéré comme étant un complexe."
+
+msgid "benthos.species.author"
+msgstr "Auteur·ice·s de la monographie"
+
+msgid "benthos.species.last_update"
+msgstr "Date de dernière mise à jour"
+
+msgid "benthos.species.sheet_in_progress"
+msgstr "Cette fiche est en cours de rédaction. Les textes peuvent être incomplets et les graphes peuvent toujours comporter quelques incohérences."
+
+msgid "benthos.species.obs_per_life_stage"
+msgstr "Par stade de vie"
+
+msgid "benthos.species.obs_graph"
+msgstr "Répartition de toutes les observations enregistrées au fil des mois de l'année"
+
+msgid "benthos.species.obs_life_stage_graph"
+msgstr "Répartition des données en fonction du stade de vie observé,<br>pour les données avec un stade de vie renseigné"
+
+msgid "benthos.species.all_data"
+msgstr "(sur l'ensemble des données, historiques et modernes)"
+
+msgid "benthos.species.maille_graph"
+msgstr "Mailles de présence"
+
+msgid "benthos.species.maille_graph_desc"
+msgstr "Pourcentage des mailles 20&#x202F;km (sur 1&#x202F;556 mailles au total)<br>où l'espèce a été observée"
+
+msgid "benthos.species.percentage_maille_obs"
+msgstr "Mailles de présence"
+
+msgid "benthos.species.percentage_maille_obs_cumul"
+msgstr "Mailles de présence cumulées"
+
+msgid "benthos.species.regions_respo"
+msgstr "Responsabilité régionale"
+
+msgid "benthos.species.regions_respo_dataset"
+msgstr "Sur les observations à partir de l'an 2000"
+
+msgid "benthos.species.regions_respo_graph"
+msgstr "La responsabilité régionale pour la conservation de l'espèce est déterminée par le pourcentage de mailles de présence de l'espèce par région."
+
+msgid "benthos.species.no_graphs_for_genus_and_above"
+msgstr "Les graphes de mailles de répartitions ne sont pas affichés pour les taxons de genres et les rangs supérieurs."
+
+msgid "benthos.species.loc_type.st_point"
+msgstr "point"
+
+msgid "benthos.species.loc_type.st_multipolygon"
+msgstr "polygone·s"
+
+msgid "benthos.species.loc_type.hist"
+msgstr "donnée historique"
+
+msgid "benthos.species.loc_type.hist.description"
+msgstr "Cette donnée a être pu positionnée de manière approximative, sur la base des informations recueillies, principalement issues de la bibliographie (commune, lieu-dit, etc.)"
